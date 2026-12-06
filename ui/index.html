@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeRo IDM Pro v1.0 — مدير التحميل المتكامل</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Header & IDM Toolbar -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="KeRo IDM Pro" class="logo">
+      <div class="brand-text">
+        <h1>KeRo <span>IDM Pro</span> <em class="rust-badge">RUST</em></h1>
+        <p>مدير التحميل المتكامل · متعدد الاتصالات + The Chosen + 1000+ موقع</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button id="btnAdd" class="tb-btn tb-primary" type="button">＋ إضافة رابط</button>
+      <button id="btnResume" class="tb-btn tb-ok" type="button">▶ استكمال</button>
+      <button id="btnPause" class="tb-btn tb-warn" type="button">⏸ إيقاف</button>
+      <button id="btnPauseAll" class="tb-btn" type="button">⏹ إيقاف الكل</button>
+      <button id="btnDelete" class="tb-btn tb-bad" type="button">🗑 حذف</button>
+      <button id="btnFolder" class="tb-btn" type="button">📂 المجلد</button>
+      <button id="btnEngines" class="tb-btn" type="button">🔧 المحركات</button>
+      <button id="btnSettings" class="tb-btn" type="button">⚙ الإعدادات</button>
+    </div>
+
+    <div class="conn-status" id="connStatus">
+      <span class="dot"></span>
+      <span id="connText">جارٍ الاتصال بنواة Rust...</span>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Sidebar + Table -->
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="sb-head">التصنيفات</div>
+      <button class="sb-item active" data-cat="all" type="button"><span>📋 الكل</span><b id="cnt_all">0</b></button>
+      <button class="sb-item" data-cat="running" type="button"><span>⚡ قيد التحميل</span><b id="cnt_running">0</b></button>
+      <button class="sb-item" data-cat="done" type="button"><span>✅ مكتمل</span><b id="cnt_done">0</b></button>
+      <div class="sb-sep"></div>
+      <button class="sb-item" data-cat="thechosen" type="button"><span>🎬 The Chosen</span><b id="cnt_thechosen">0</b></button>
+      <button class="sb-item" data-cat="video" type="button"><span>🎥 فيديوهات</span><b id="cnt_video">0</b></button>
+      <button class="sb-item" data-cat="audio" type="button"><span>🎵 صوتيات</span><b id="cnt_audio">0</b></button>
+      <button class="sb-item" data-cat="programs" type="button"><span>💿 برامج</span><b id="cnt_programs">0</b></button>
+      <button class="sb-item" data-cat="compressed" type="button"><span>📦 ملفات مضغوطة</span><b id="cnt_compressed">0</b></button>
+      <button class="sb-item" data-cat="documents" type="button"><span>📄 مستندات</span><b id="cnt_documents">0</b></button>
+
+      <div class="sb-foot">
+        <div class="eng-mini" id="engMini">
+          <div class="em-row"><span>FFmpeg</span><b id="emFf">—</b></div>
+          <div class="em-row"><span>N_m3u8DL-RE</span><b id="emNm">—</b></div>
+          <div class="em-row"><span>yt-dlp</span><b id="emYt">—</b></div>
+        </div>
+        <button id="btnClearDone" class="sb-clear" type="button">🧹 مسح المكتمل</button>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="search-bar">
+        <input id="searchInput" type="search" placeholder="ابحث في التحميلات بالاسم أو الجودة أو الحالة...">
+        <span class="dl-dir-chip" id="dlDirChip" title="مجلد الحفظ الحالي">—</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="dl-table">
+          <thead>
+            <tr>
+              <th style="width:31%">اسم الملف / الحلقة</th>
+              <th style="width:12%">الجودة / النسخة</th>
+              <th style="width:10%">الحجم</th>
+              <th style="width:14%">التقدم</th>
+              <th style="width:9%">السرعة</th>
+              <th style="width:11%">المحرك</th>
+              <th style="width:13%">الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="jobsBody">
+            <tr><td colspan="7" class="empty-row">لا توجد تحميلات بعد — اضغط «＋ إضافة رابط» أو افتح أي فيديو في Chrome واضغط زر التحميل العائم فوقه.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom IDM Multi-Chunk Inspector Panel -->
+  <footer class="inspector">
+    <div class="insp-top">
+      <div class="insp-title-wrap">
+        <b id="inspTitle">KeRo IDM Pro جاهز — افتح أي فيديو أو أضف رابط تحميل</b>
+        <small id="inspStage">بانتظار مهمة تحميل جديدة (المنفذ المحلي 127.0.0.1:47821)</small>
+      </div>
+      <div class="insp-metrics">
+        <span id="inspSize">0 MB</span>
+        <span id="inspSpeed" class="spd">0.00 MB/s</span>
+        <span id="inspEta">—</span>
+        <b id="inspPct" class="pct">0%</b>
+      </div>
+    </div>
+
+    <!-- Overall Bar -->
+    <div class="main-track"><div id="inspMainFill" class="main-fill"></div></div>
+
+    <!-- IDM-Style Per-Connection Chunk Bars -->
+    <div class="chunks-row">
+      <span class="chunks-lbl">اتصالات التجزئة (IDM Segments):</span>
+      <div id="chunkBars" class="chunk-bars"></div>
+    </div>
+  </footer>
+</div>
+
+<!-- MODAL 1: Add URL Dialog -->
+<div id="modalAdd" class="modal hidden">
+  <div class="modal-card">
+    <div class="m-head">
+      <h3>＋ إضافة تحميل جديد</h3>
+      <button class="m-close" data-close="modalAdd" type="button">✕</button>
+    </div>
+    <label class="m-lbl">رابط الملف أو الفيديو (مباشر / YouTube / Facebook / HLS / DASH)</label>
+    <div class="url-probe-row">
+      <input id="addUrl" class="m-inp ltr" type="url" placeholder="https://...">
+      <button id="btnProbe" class="tb-btn" type="button">فحص</button>
+    </div>
+    <div id="probeInfo" class="probe-info hidden"></div>
+
+    <label class="m-lbl">اسم الملف (اختياري)</label>
+    <input id="addTitle" class="m-inp" type="text" placeholder="يُكتشف تلقائياً من الرابط">
+
+    <div class="m-grid3">
+      <div>
+        <label class="m-lbl">المحرك</label>
+        <select id="addEngine" class="m-inp">
+          <option value="auto" selected>ذكي (تلقائي)</option>
+          <option value="http_multi">⚡ Rust IDM متعدد الاتصالات</option>
+          <option value="nm3u8">🚀 N_m3u8DL-RE (HLS/DASH)</option>
+          <option value="ytdlp">🎥 yt-dlp (يوتيوب والمواقع)</option>
+          <option value="ffmpeg">🎬 FFmpeg مباشر</option>
+        </select>
+      </div>
+      <div>
+        <label class="m-lbl">الجودة (للفيديو)</label>
+        <select id="addQuality" class="m-inp">
+          <option value="best" selected>أعلى جودة متاحة</option>
+          <option value="2160p">4K (2160p)</option>
+          <option value="1080p">Full HD (1080p)</option>
+          <option value="720p">HD (720p)</option>
+          <option value="480p">480p</option>
+          <option value="audio_mp3">صوت فقط (MP3)</option>
+        </select>
+      </div>
+      <div>
+        <label class="m-lbl">عدد الاتصالات</label>
+        <select id="addThreads" class="m-inp">
+          <option value="8">8 اتصالات</option>
+          <option value="16" selected>16 اتصال</option>
+          <option value="24">24 اتصال</option>
+          <option value="32">32 (أقصى سرعة)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="m-actions">
+      <button id="btnStartAdd" class="tb-btn tb-primary" type="button">🚀 بدء التحميل الآن</button>
+      <button class="tb-btn" data-close="modalAdd" type="button">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: Engines Manager -->
+<div id="modalEngines" class="modal hidden">
+  <div class="modal-card">
+    <div class="m-head">
+      <h3>🔧 مدير محركات التحميل والدمج</h3>
+      <button class="m-close" data-close="modalEngines" type="button">✕</button>
+    </div>
+    <p class="m-desc">يدمج KeRo IDM Pro بين نواة <b>Rust</b> متعددة الاتصالات ومحركات الفيديو العالمية للحصول على أقصى سرعة على جميع المواقع.</p>
+
+    <div class="eng-list">
+      <div class="eng-card">
+        <div><b>FFmpeg</b><small id="pathFf" class="ltr-sm">—</small></div>
+        <span id="tagFf" class="tag">—</span>
+      </div>
+      <div class="eng-card">
+        <div><b>N_m3u8DL-RE</b><small id="pathNm" class="ltr-sm">—</small></div>
+        <span id="tagNm" class="tag">—</span>
+      </div>
+      <div class="eng-card">
+        <div><b>yt-dlp (YouTube & 1000+ Sites)</b><small id="pathYt" class="ltr-sm">—</small></div>
+        <span id="tagYt" class="tag">—</span>
+      </div>
+    </div>
+
+    <div id="toolProgBox" class="tool-prog hidden">
+      <div class="main-track"><div id="toolProgFill" class="main-fill"></div></div>
+      <div id="toolProgTxt" class="tool-prog-txt">جارٍ التثبيت...</div>
+    </div>
+
+    <div class="m-actions">
+      <button id="btnInstallEngines" class="tb-btn tb-primary" type="button">⬇ تحميل وتثبيت المحركات الناقصة تلقائياً</button>
+      <button id="btnOpenBin" class="tb-btn" type="button">📂 فتح مجلد bin</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: Settings -->
+<div id="modalSettings" class="modal hidden">
+  <div class="modal-card">
+    <div class="m-head">
+      <h3>⚙ إعدادات KeRo IDM Pro</h3>
+      <button class="m-close" data-close="modalSettings" type="button">✕</button>
+    </div>
+
+    <label class="m-lbl">مجلد الحفظ الافتراضي</label>
+    <input id="setDir" class="m-inp ltr" type="text">
+
+    <div class="m-grid2">
+      <div>
+        <label class="m-lbl">عدد الاتصالات الافتراضي (IDM Chunks)</label>
+        <select id="setThreads" class="m-inp">
+          <option value="8">8 اتصالات</option>
+          <option value="16">16 اتصال (موصى به)</option>
+          <option value="24">24 اتصال</option>
+          <option value="32">32 اتصال (أقصى سرعة)</option>
+        </select>
+      </div>
+      <div>
+        <label class="m-lbl">حد السرعة (KB/s — اكتب 0 لبدون حد)</label>
+        <input id="setSpeedLimit" class="m-inp ltr" type="number" min="0" step="100" value="0">
+      </div>
+    </div>
+
+    <label class="m-check"><input id="setAutoFolders" type="checkbox" checked><span>فرز الملفات تلقائياً في مجلدات حسب النوع (TheChosen / Videos / Programs...)</span></label>
+    <label class="m-check"><input id="setAutoCatch" type="checkbox" checked><span>التقاط تحميلات المتصفح تلقائياً عبر إضافة Chrome</span></label>
+
+    <div class="m-actions">
+      <button id="btnSaveSettings" class="tb-btn tb-primary" type="button">💾 حفظ الإعدادات</button>
+      <button class="tb-btn" data-close="modalSettings" type="button">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

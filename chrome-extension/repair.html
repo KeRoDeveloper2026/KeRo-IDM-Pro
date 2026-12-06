@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeRo MP4 Repair — إصلاح التقديم والتأخير</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 82% 14%, rgba(33,212,253,.14) 0%, transparent 42%),
+    radial-gradient(circle at 18% 86%, rgba(35,212,143,.11) 0%, transparent 44%),
+    #070d1b;
+  color:#edf4ff;
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px 18px;
+}
+.shell{
+  width:100%;
+  max-width:600px;
+  background:linear-gradient(180deg, rgba(17,28,51,.96) 0%, rgba(12,20,38,.98) 100%);
+  border:1px solid #24395c;
+  border-radius:22px;
+  padding:28px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(85,217,245,.06) inset;
+}
+
+/* Header */
+.head{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding-bottom:20px;
+  border-bottom:1px solid #1e3150;
+  margin-bottom:22px;
+}
+.logo-img{
+  width:56px;
+  height:56px;
+  border-radius:15px;
+  display:block;
+  flex-shrink:0;
+  box-shadow:0 8px 24px rgba(33,212,253,.28);
+}
+.head-text{min-width:0;flex:1}
+.title-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:5px;
+}
+h1{font-size:20px;font-weight:800;letter-spacing:.2px;color:#f3f8ff}
+h1 span{
+  background:linear-gradient(90deg,#24ddff,#2ce8a2);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.ver-pill{
+  font-size:10px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:999px;
+  background:#132a47;
+  color:#6ce2fa;
+  border:1px solid #254f7a;
+}
+.head-text p{font-size:12.5px;color:#97aecb;line-height:1.55}
+
+/* Drop Zone — proper block/flex container, zero overlap */
+.drop{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  min-height:185px;
+  padding:28px 22px;
+  text-align:center;
+  border:2px dashed #2d517c;
+  border-radius:16px;
+  background:radial-gradient(circle at 50% 0%, rgba(33,212,253,.08) 0%, transparent 65%), #0a1326;
+  cursor:pointer;
+  transition:border-color .18s ease, background .18s ease, transform .12s ease;
+}
+.drop:hover,.drop.over{
+  border-color:#23d48f;
+  background:radial-gradient(circle at 50% 0%, rgba(35,212,143,.14) 0%, transparent 70%), #0c1d2e;
+}
+.drop.over{transform:scale(1.01)}
+.drop-icon{
+  width:54px;
+  height:54px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(145deg, rgba(33,212,253,.16), rgba(35,212,143,.16));
+  border:1px solid rgba(85,217,245,.32);
+  color:#5ce1ff;
+}
+.drop-title{font-size:15px;font-weight:700;color:#eef6ff}
+.drop-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:2px;
+  padding:8px 18px;
+  border-radius:10px;
+  background:linear-gradient(90deg,#18b8d5,#23c98a);
+  color:#041a15;
+  font-size:12px;
+  font-weight:800;
+  box-shadow:0 4px 16px rgba(31,212,143,.25);
+}
+.drop-sub{font-size:11.5px;color:#8ba4c4;line-height:1.5}
+input[type=file]{display:none}
+
+/* Status & Progress Panel */
+.progress-card{
+  margin-top:16px;
+  padding:15px 16px;
+  border-radius:14px;
+  background:#0a1426;
+  border:1px solid #223859;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.progress-card.is-ok{border-color:#1f7a5a;background:#0b1f1e}
+.progress-card.is-err{border-color:#823340;background:#1e1118}
+.prog-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.file-meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.file-name{
+  font-size:12.5px;
+  font-weight:700;
+  color:#eef6ff;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.file-size{font-size:11px;color:#8aa4c5}
+.pct-badge{
+  font-size:16px;
+  font-weight:900;
+  color:#3ce8a5;
+  flex-shrink:0;
+}
+.bar-track{
+  width:100%;
+  height:10px;
+  border-radius:999px;
+  background:#060c18;
+  border:1px solid #223c5c;
+  overflow:hidden;
+}
+.bar-fill{
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#18b8d5,#23d48f);
+  transition:width .2s ease;
+}
+.status-text{
+  font-size:12px;
+  color:#b8cee8;
+  line-height:1.6;
+}
+.progress-card.is-ok .status-text{color:#66efb8}
+.progress-card.is-err .status-text{color:#ff9ea9}
+.open-dl-btn{
+  align-self:flex-start;
+  padding:8px 14px;
+  border:1px solid #2a6e8f;
+  border-radius:9px;
+  background:#143350;
+  color:#dff4ff;
+  font-family:inherit;
+  font-size:11.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.open-dl-btn:hover{background:#1b466d}
+.hidden{display:none!important}
+
+/* 3-Card Feature Strip */
+.features{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-top:18px;
+}
+.feat{
+  padding:12px 10px;
+  border-radius:12px;
+  background:#0c172b;
+  border:1px solid #1e3250;
+  text-align:center;
+}
+.feat-ico{font-size:18px;margin-bottom:5px;display:block}
+.feat b{display:block;font-size:11.5px;color:#e3f1ff;margin-bottom:3px}
+.feat span{display:block;font-size:10.5px;color:#8ba3c4;line-height:1.45}
+
+/* How-to Note */
+.note{
+  margin-top:14px;
+  padding:12px 14px;
+  border-radius:12px;
+  background:#0b1528;
+  border:1px solid #1d304d;
+  font-size:11.5px;
+  color:#96aecb;
+  line-height:1.7;
+}
+.note b{color:#dcebff}
+.ltr-chip{
+  display:inline-block;
+  direction:ltr;
+  unicode-bidi:isolate;
+  padding:1px 6px;
+  border-radius:5px;
+  background:#12233d;
+  color:#74e0ff;
+  font-family:Consolas,monospace;
+  font-size:11px;
+}
+
+footer{
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid #1a2b46;
+  text-align:center;
+  font-size:11px;
+  color:#6a81a1;
+}
+footer span{color:#8eb8db;font-weight:700}
+
+@media (max-width:520px){
+  .shell{padding:20px 16px}
+  .features{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="head">
+    <img src="icons/icon128.png" alt="KeRo Chosen Logo" class="logo-img">
+    <div class="head-text">
+      <div class="title-row">
+        <h1>KeRo <span>MP4 Repair</span></h1>
+        <span class="ver-pill">v1.0.0</span>
+      </div>
+      <p>أداة إصلاح فورية لتفعيل التقديم والتأخير في الفيديوهات المحمّلة سابقاً بدون إعادة تحميل.</p>
+    </div>
+  </header>
+
+  <label id="dropZone" class="drop" for="fileInput">
+    <div class="drop-icon" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+    </div>
+    <div class="drop-title">اسحب ملف الفيديو (.MP4) وأفلته هنا</div>
+    <div class="drop-btn">📂 اختيار ملف من جهازك</div>
+    <div class="drop-sub">يتم الإصلاح محلياً خلال ثوانٍ وبنفس الجودة الأصلية 100%</div>
+  </label>
+  <input id="fileInput" type="file" accept=".mp4,video/mp4">
+
+  <section id="progressCard" class="progress-card">
+    <div id="progHead" class="prog-head hidden">
+      <div class="file-meta">
+        <span id="fileName" class="file-name">—</span>
+        <span id="fileSize" class="file-size">—</span>
+      </div>
+      <span id="pctBadge" class="pct-badge">0%</span>
+    </div>
+    <div id="barWrap" class="bar-track hidden">
+      <div id="barFill" class="bar-fill"></div>
+    </div>
+    <div id="status" class="status-text">جاهز — اختر أي حلقة حمّلتها سابقاً لتفعيل التقديم والتأخير فيها فوراً.</div>
+    <button id="openDlBtn" class="open-dl-btn hidden" type="button">📂 فتح تنزيلات Chrome</button>
+  </section>
+
+  <div class="features">
+    <div class="feat">
+      <span class="feat-ico">⚡</span>
+      <b>سريع في ثوانٍ</b>
+      <span>يعيد بناء الفهرس فقط بدون إعادة ضغط الفيديو</span>
+    </div>
+    <div class="feat">
+      <span class="feat-ico">🎯</span>
+      <b>تقديم وتأخير فوري</b>
+      <span>يعمل على الويندوز وVLC والموبايل والتلفزيون</span>
+    </div>
+    <div class="feat">
+      <span class="feat-ico">🔒</span>
+      <b>بدون إنترنت</b>
+      <span>تتم المعالجة بالكامل على جهازك بأمان تام</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>كيف يعمل؟</b> يقوم بإنشاء ترويسة قياسية <span class="ltr-chip">moov + stss + stco</span> في بداية الملف وحفظ النسخة المصلّحة تلقائياً داخل مجلد <span class="ltr-chip">Downloads\TheChosen\</span> دون تعديل الملف الأصلي.
+  </div>
+
+  <footer>KeRo Chosen Downloader v1.0.0 · صُممت بواسطة <span>KeRo HaZem</span></footer>
+</div>
+
+<script src="muxer.js"></script>
+<script src="repair.js"></script>
+</body>
+</html>
